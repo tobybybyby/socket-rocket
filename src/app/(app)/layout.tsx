@@ -14,6 +14,7 @@ import { CONTROL_SCENARIOS, loadControlSim } from "@/server/control/simulation";
 import Link from "next/link";
 import { openExceptions } from "@/server/exceptions";
 import { requireUser } from "@/server/session";
+import { TitleSync } from "@/components/shell/title-sync";
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   await connection();
@@ -38,6 +39,7 @@ export default async function AppLayout({ children }: Readonly<{ children: React
 
   return (
     <div className="flex min-h-screen">
+      <TitleSync />
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-2">
         Skip to content
       </a>

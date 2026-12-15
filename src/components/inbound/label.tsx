@@ -7,7 +7,7 @@ export function LpnLabel({ code, rows }: { code: string; rows: [string, string][
     <div className="space-y-2">
       <div className="print-label w-full max-w-sm rounded-md border-2 border-black bg-white p-3 text-black">
         <p className="flex justify-between text-xs font-semibold">
-          <span>VoltFlow WMS licence plate</span>
+          <span>SOCKET-ROCKET WMS licence plate</span>
           <span>Demonstration</span>
         </p>
         <Barcode value={code} />

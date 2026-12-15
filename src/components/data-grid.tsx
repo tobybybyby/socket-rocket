@@ -144,7 +144,7 @@ export function DataGrid({ rows, columns, name, searchLabel = "Search", empty = 
       source.map((r) => shown.map((c) => r.original[c.key] ?? "")),
     );
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `voltflow-${name}.csv` });
+    const a = Object.assign(document.createElement("a"), { href: url, download: `socket-rocket-${name}.csv` });
     a.click();
     URL.revokeObjectURL(url);
   }

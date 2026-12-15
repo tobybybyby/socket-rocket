@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   return new Response(excel ? toExcel(report) : toCsv(report), {
     headers: {
       "Content-Type": excel ? "application/vnd.ms-excel; charset=utf-8" : "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="voltflow-${key}-${facts.source}.${excel ? "xls" : "csv"}"`,
+      "Content-Disposition": `attachment; filename="socket-rocket-${key}-${facts.source}.${excel ? "xls" : "csv"}"`,
       "Cache-Control": "no-store",
     },
   });

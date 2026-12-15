@@ -5,9 +5,12 @@ import * as THREE from "three";
 import { MEASURED } from "@/domain/spatial";
 
 /** The corrected variant; the first export stays beside it as warehouse-static.glb. */
-export const STATIC_URL = "/models/warehouse-static-r2.glb";
-export const TEMPLATE_URL = "/models/warehouse-templates.glb";
-const DRACO = "/draco/";
+declare const __ASSET_BASE__: string | undefined;
+/** The Pages build serves from a sub-path; the full application serves from the root. */
+const base = typeof __ASSET_BASE__ === "string" ? __ASSET_BASE__ : "/";
+export const STATIC_URL = `${base}models/warehouse-static-r2.glb`;
+export const TEMPLATE_URL = `${base}models/warehouse-templates.glb`;
+const DRACO = `${base}draco/`;
 
 export type TemplateName = "load" | "pallet" | "carton" | "forklift" | "stacker" | "palletJack" | "truckInbound" | "truckOutbound" | "worker";
 

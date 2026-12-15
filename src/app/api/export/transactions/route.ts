@@ -24,6 +24,6 @@ export async function GET(request: Request) {
     ]),
   );
   return new Response(csv, {
-    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="voltflow-ledger.csv"' },
+    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="socket-rocket-ledger.csv"' },
   });
 }

@@ -90,7 +90,7 @@ export function Tour({ snapshot, onScene, onExit }: { snapshot: TwinSnapshot; on
     <div role="dialog" aria-label="Presentation" className="absolute bottom-3 left-1/2 z-20 w-[min(46rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border bg-card/95 p-3 shadow-lg">
       <div className="flex items-start justify-between gap-3">
         <div aria-live="polite">
-          <p className="text-xs text-muted-foreground">{index === null ? "Presentation Mode" : `Scene ${index + 1} of ${TOUR.length} · ${snapshot.mode === "demo" ? "Demonstration data" : "Recorded data"}`}</p>
+          <p className="text-xs text-muted-foreground">{index === null ? "SOCKET-ROCKET WMS · Presentation Mode" : `SOCKET-ROCKET WMS · Scene ${index + 1} of ${TOUR.length} · ${snapshot.mode === "demo" ? "Demonstration data" : "Recorded data"}`}</p>
           <h3 className="text-lg font-semibold">{scene?.title ?? "Warehouse Digital Twin"}</h3>
         </div>
         <Button variant="ghost" size="icon-sm" aria-label="Exit presentation" onClick={onExit}><X aria-hidden /></Button>

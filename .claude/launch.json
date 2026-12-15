@@ -32,6 +32,16 @@
         "scripts/start-check-server.mjs"
       ],
       "port": 3219
+    },
+    {
+      "name": "pages-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview:pages"
+      ],
+      "port": 5198,
+      "url": "http://localhost:5198"
     }
   ]
 }

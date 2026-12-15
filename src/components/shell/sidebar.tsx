@@ -15,14 +15,16 @@ export const ICONS: Record<string, LucideIcon> = {
   handshake: Handshake, settings: Settings, clipboard: ClipboardList, board: UserCheck, alert: TriangleAlert, bulb: Lightbulb,
 };
 
-/** Electrical bolt inside a one-way warehouse flow. */
+/** Socket face, forward-motion pins and a lightning bolt. Same artwork as public/brand/socket-rocket-icon.svg. */
 export function Logo() {
   return (
-    <svg viewBox="0 0 32 32" className="size-8 shrink-0" role="img" aria-label="VoltFlow">
-      <rect width="32" height="32" rx="7" fill="#2563eb" />
-      <path d="M7 8v10a6 6 0 0 0 6 6h11" fill="none" stroke="#7de0d4" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="m21 21 3.5 3-3.5 3" fill="none" stroke="#7de0d4" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M19 4 11 17h5l-2 9 9-13h-5z" fill="#fff" />
+    <svg viewBox="0 0 64 64" className="size-8 shrink-0" role="img" aria-label="SOCKET-ROCKET">
+      <rect width="64" height="64" rx="15" fill="#2563eb" />
+      <circle cx="33" cy="32" r="22" fill="#102a43" />
+      <circle cx="33" cy="32" r="22" fill="none" stroke="#7de0d4" strokeWidth="2.2" opacity=".55" />
+      <rect x="15" y="25" width="10" height="4.6" rx="2.3" fill="#7de0d4" />
+      <rect x="15" y="35" width="6" height="4.6" rx="2.3" fill="#7de0d4" />
+      <path d="M38 11 22 35h9.5L27 53l17-26H34z" fill="#fff" />
     </svg>
   );
 }
@@ -137,9 +139,9 @@ export function Sidebar({ badges }: { badges: Record<string, number> }) {
       <Link href="/" className={cn("flex h-14 items-center gap-2.5 border-b border-sidebar-border px-3", compact && "justify-center px-0")}>
         <Logo />
         {!compact && (
-          <span className="leading-tight">
-            <span className="block text-sm font-semibold text-white">VoltFlow WMS</span>
-            <span className="block text-[11px] text-sidebar-foreground/70">Electrical Distribution Intelligence</span>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-sm font-semibold tracking-wide text-white">SOCKET-ROCKET WMS</span>
+            <span className="block truncate text-[11px] text-sidebar-foreground/70">Electrical Distribution Intelligence</span>
           </span>
         )}
       </Link>

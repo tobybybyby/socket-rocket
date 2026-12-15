@@ -183,6 +183,14 @@ Verified: see docs/analytics/ANALYTICS_VALIDATION.md.
 
 Gaps: no product-category or fulfilment-method filter; not every process stage is in material flow; information icons only on headline figures; affected orders as a table; overtime not costed; no cost rates entered, so cost figures on the records are blank until entered; the recorded data has no orders, counts or equipment failures.
 
+## Rebrand and GitHub Pages demo (16 Dec 2026)
+
+Rebrand: the product is now **SOCKET-ROCKET WMS** (tagline *Electrical Distribution Intelligence*): new vector logo set in `public/brand/` (horizontal light and dark, icon, compact icon, favicon), sidebar, mobile header, browser tab titles ("SOCKET-ROCKET WMS | Control Tower"), metadata, export file names, licence-plate label, report headers and footers, Presentation Mode. Internal identifiers (cookie names, storage keys, database holder, test temp prefix, preview server names) keep their original spelling so nothing breaks. Logo text is live SVG text, not outlined paths.
+
+Pages demo: a separate Vite build (`static-demo/`, `vite.config.pages.ts`) with a synthetic browser dataset; see [docs/pages-demo/README.md](docs/pages-demo/README.md). The full application is unchanged in behaviour. `static.yml` was replaced by a build job and a deploy job.
+
+Gaps: the demo is read-only for ledger work; some sub-screens show the module's main table; guided ledger simulations are not available; the 3D scene needs WebGL2 (2D fallback otherwise).
+
 ## Known issues
 
 | Issue | Impact |
@@ -195,6 +203,8 @@ Gaps: no product-category or fulfilment-method filter; not every process stage i
 | Tests seed a database and copy it per case; on a busy computer setup can exceed its limit, and the phase 5 file alone takes about 100 s | run `npm run check` with the app server stopped |
 | Acting by hand while a simulation is playing can leave a scripted step impossible | the simulation logs the refusal, retries and then gives up on that step; use Reset scenario |
 | The folder is not a git repository | no version history to protect working features; tests are the only guard |
+
+- The *Standard Day* demonstration generator (`prepareDay`) fails on some dates (seen for 16 Dec 2026: "2 handling units of these orders are not on the vehicle", code NOT_LOADED) because it seeds from the date. It passes for 14 Dec 2026, which the Pages dataset uses. Not fixed here; to be investigated.
 
 ## Roadmap
 

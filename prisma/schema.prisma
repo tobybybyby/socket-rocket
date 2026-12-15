@@ -1,4 +1,4 @@
-// VoltFlow WMS - one shared relational database for every module.
+// SOCKET-ROCKET WMS - one shared relational database for every module.
 // Field-level meaning is documented in DATA_DICTIONARY.md.
 // Quantities are integers in the SKU base unit (piece or 100 m coil).
 // Weights are kilograms, distances metres, money whole VND. Timestamps are UTC.

@@ -74,6 +74,10 @@ The knowledge base holds the warehouse facts: conflicts in §14, missing data in
 | A-64 | Equipment is scheduled 10 hours a day | availability, MTBF and utilisation would differ |
 | A-65 | Bottleneck score weights and recommendation thresholds as in docs/analytics/SCENARIO_MODEL.md | a different order of priorities |
 | A-66 | Demonstration cost rates (offered, not loaded) and the synthetic 12-month history are invented and labelled so | none, if the label is read |
+| A-67 | The GitHub Pages demo uses a fixed synthetic Standard Day (14 Dec 2026) exported from a throw-away database; its analytics history is generated in the browser | the demo is labelled synthetic; figures are illustrative |
+| A-68 | The Pages demo is read-only for ledger work and keeps visitor changes only in localStorage | no server exists on GitHub Pages |
+| A-69 | The earlier Pages failure is attributed to uploading the repository root instead of a built site | inferred from the workflow and error text; the Actions log was not available |
+| A-70 | Logo lettering is live SVG text with a Segoe UI/Inter/Arial stack | fonts could not be outlined in this environment; shapes are unaffected |
 
 A-19 to A-25 were reviewed for phase 4 and remain unconfirmed.
 

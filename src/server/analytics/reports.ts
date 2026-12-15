@@ -2,6 +2,7 @@
  * Management reports. Each is built from the same functions as the dashboards, so the figures on
  * screen, in print and in the export are the same figures.
  */
+import { BRAND } from "@/config/brand";
 import { COST_STATUS, costs } from "../../domain/analytics/cost";
 import { PROVENANCE, SOURCES, STAGES, type Facts, type Source } from "../../domain/analytics/core";
 import { definition } from "../../domain/analytics/dictionary";
@@ -82,7 +83,8 @@ export async function buildReport(db: PrismaClient, facts: Facts, key: ReportKey
   const kpiNames = HEADLINE.map((k) => definition(k)!);
   const meta: [string, string][] = [
     ["Report", report.title],
-    ["Warehouse", "VoltFlow electrical-supplies warehouse (design model)"],
+    ["Prepared with", `${BRAND.fullName} – ${BRAND.tagline}`],
+    ["Warehouse", "SOCKET-ROCKET electrical-supplies warehouse (design model)"],
     ["Period", `${isoDay(filter.start)} to ${isoDay(Math.max(filter.start, filter.end - 1))}`],
     ["Compared with", `${isoDay(previous.start)} to ${isoDay(Math.max(previous.start, previous.end - 1))}`],
     ["Filters", filter.department ? `Department: ${filter.department}` : "None"],

@@ -19,6 +19,7 @@ export default async function Reports({ searchParams }: PageProps<"/decisions/re
   const query = new URLSearchParams({ report: key, data: source, range: window.key, ...(filter.department ? { dept: filter.department } : {}), ...(window.key === "custom" ? { from: one(q, "from") ?? "", to: one(q, "to") ?? "" } : {}) });
   return (
     <Screen module="decisions" current="/decisions/reports" title="Historical reports" description="Management reports for a chosen period, with the same figures as the dashboards.">
+      <p className="hidden border-b pb-2 text-sm font-semibold print:block">SOCKET-ROCKET WMS · Electrical Distribution Intelligence</p>
       <nav aria-label="Report" className="flex flex-wrap gap-1 print:hidden">
         {Object.entries(REPORTS).map(([k, v]) => <Link key={k} href={`/decisions/reports?report=${k}&data=${source}`} aria-current={k === key ? "true" : undefined} className={cn("rounded-md border px-2 py-1 text-xs", k === key && "bg-primary text-primary-foreground")}>{v.title.replace(" report", "")}</Link>)}
       </nav>
@@ -36,6 +37,7 @@ export default async function Reports({ searchParams }: PageProps<"/decisions/re
       <Section title="KPI definitions">
         <dl className="space-y-1 text-sm">{report.definitions.map(([a, b]) => <div key={a}><dt className="inline font-medium">{a}: </dt><dd className="inline">{b}</dd></div>)}</dl>
       </Section>
+    <p className="hidden border-t pt-2 text-xs print:block">Prepared with SOCKET-ROCKET Warehouse Management System. Demonstration data.</p>
     </Screen>
   );
 }

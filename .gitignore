@@ -52,3 +52,10 @@ next-env.d.ts
 # the source 3D model is large; keep it outside version control
 *.blend
 *.blend1
+
+# GitHub Pages demo build
+/dist-pages/
+/static-demo/public/data/
+/static-demo/public/models/
+/static-demo/public/draco/
+/static-demo/public/brand/

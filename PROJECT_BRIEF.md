@@ -1,6 +1,6 @@
-# VoltFlow WMS – Project brief
+# SOCKET-ROCKET WMS – Project brief
 
-**VoltFlow WMS – Electrical Distribution Intelligence** is a presentation-ready prototype of a warehouse management platform for an electrical supplies distribution centre in Vietnam that serves retail stores and business customers.
+**SOCKET-ROCKET WMS – Electrical Distribution Intelligence** is a presentation-ready prototype of a warehouse management platform for an electrical supplies distribution centre in Vietnam that serves retail stores and business customers.
 
 It is a **demonstration**. ERP, OMS, WCS and all devices are simulated.
 

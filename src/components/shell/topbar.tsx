@@ -167,7 +167,7 @@ export function TopBar({ user, personas, alerts, badges, blocks }: TopBarProps) 
         side="left"
         open={menu}
         onOpenChange={setMenu}
-        title="VoltFlow WMS"
+        title="SOCKET-ROCKET WMS"
         className="bg-sidebar text-sidebar-foreground"
         trigger={
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
