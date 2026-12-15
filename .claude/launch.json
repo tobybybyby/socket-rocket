@@ -1,0 +1,37 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "voltflow",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3217"
+      ],
+      "port": 3217
+    },
+    {
+      "name": "voltflow-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "start",
+        "--",
+        "-p",
+        "3218"
+      ],
+      "port": 3218
+    },
+    {
+      "name": "voltflow-check",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/start-check-server.mjs"
+      ],
+      "port": 3219
+    }
+  ]
+}

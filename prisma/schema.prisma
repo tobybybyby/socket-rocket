@@ -1,0 +1,1373 @@
+// VoltFlow WMS - one shared relational database for every module.
+// Field-level meaning is documented in DATA_DICTIONARY.md.
+// Quantities are integers in the SKU base unit (piece or 100 m coil).
+// Weights are kilograms, distances metres, money whole VND. Timestamps are UTC.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ───────────── Enumerations ─────────────
+
+enum Role {
+  WAREHOUSE_MANAGER
+  SHIFT_SUPERVISOR
+  GATE_OFFICER
+  RECEIVING_OPERATOR
+  QC_INSPECTOR
+  FORKLIFT_OPERATOR
+  PICKER
+  PACKING_VAS_OPERATOR
+  DISPATCH_OFFICER
+  BUSINESS_ANALYST
+  SYSTEM_ADMINISTRATOR
+  INVENTORY_CONTROLLER
+  MAINTENANCE_TECHNICIAN
+}
+
+/// Where a stored fact came from. Calculated values are never stored as facts.
+enum DataOrigin {
+  SEED_SIMULATED // generated demonstration data
+  SIMULATOR // produced by a simulated ERP, OMS, WCS or device
+  RECORDED // entered by a user of this system
+}
+
+enum EvidenceStatus {
+  CONFIRMED
+  CALCULATED
+  ASSUMPTION
+}
+
+enum ProductFamily {
+  WIRE
+  WIRING_DEVICE
+  PROTECTION
+}
+
+enum AbcClass {
+  A
+  B
+  C
+}
+
+enum PickType {
+  PALLET_FACE
+  CARTON_FLOW
+  WIRE_CAGE
+  KIT
+}
+
+enum LocationType {
+  RESERVE
+  PICK_FACE
+  CARTON_LANE
+  INBOUND_STAGING
+  QUARANTINE
+  OUTBOUND_STAGING
+  DOCK
+  PACKING
+  KITTING
+  KIT_BUFFER
+  RTV
+  WING_STORAGE
+  VIRTUAL
+  /// Forks of a truck: stock that is being moved.
+  MOBILE
+}
+
+enum StockStatus {
+  AWAITING_PUTAWAY
+  IN_TRANSIT
+  AVAILABLE
+  ALLOCATED
+  PICKED
+  PACKING
+  AWAITING_STAGING
+  STAGED
+  LOADED
+  AWAITING_INSPECTION
+  HOLD
+  RTV
+}
+
+enum MovementType {
+  KIT_CONSUME
+  KIT_PRODUCE
+  RECEIPT
+  PUTAWAY
+  TRANSFER
+  REPLENISHMENT
+  PICK
+  PACK
+  STAGE
+  LOAD
+  SHIP
+  CUSTOMER_RETURN
+  SUPPLIER_RETURN
+  STATUS_CHANGE
+  ADJUSTMENT
+  REVERSAL
+}
+
+enum LpnType {
+  PALLET
+  CARTON
+  PARCEL
+  REEL_PALLET
+}
+
+enum DocStatus {
+  DRAFT
+  EXPECTED
+  RELEASED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskType {
+  PUTAWAY
+  REPLENISHMENT
+  PICK
+  PACK
+  KIT
+  STAGE
+  LOAD
+  CYCLE_COUNT
+  MOVE
+  INSPECTION
+}
+
+enum TaskStatus {
+  OPEN
+  ASSIGNED
+  ACCEPTED
+  IN_PROGRESS
+  TRAVELLING
+  AWAITING_CONFIRMATION
+  DONE
+  CANCELLED
+  EXCEPTION
+}
+
+// ───────────── People ─────────────
+
+model User {
+  id           Int                    @id @default(autoincrement())
+  code         String                 @unique
+  name         String
+  role         Role
+  active       Boolean                @default(true)
+  onBreak      Boolean                @default(false)
+  transactions InventoryTransaction[]
+  tasks        Task[]
+  labour       LabourActivity[]
+  auditEntries AuditLog[]
+  /// Counts towards direct operational headcount; managers, analysts and administrators do not.
+  directLabour Boolean @default(false)
+  /// Rostered for the current staffing profile. A registered account is not necessarily on shift.
+  onShift Boolean @default(true)
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  occurredAt DateTime @default(now())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  detail     String?
+  role       String?
+  fromState  String?
+  toState    String?
+  quantity   Int?
+  reason     String?
+  transactionId Int?
+
+  @@index([entityType, entityId])
+}
+
+// ───────────── Layout and master data ─────────────
+
+model Zone {
+  id        Int        @id @default(autoincrement())
+  code      String     @unique
+  name      String
+  /// Rectangle in site-plan metres, origin at the warehouse front-left corner.
+  x         Float
+  y         Float
+  width     Float
+  depth     Float
+  source    String
+  locations Location[]
+}
+
+model Location {
+  id            Int                    @id @default(autoincrement())
+  code          String                 @unique
+  type          LocationType
+  zoneId        Int?
+  zone          Zone?                  @relation(fields: [zoneId], references: [id])
+  rackRow       String?
+  bay           Int?
+  level         Int?
+  position      Int?
+  maxWeightKg   Float?
+  caged         Boolean                @default(false)
+  blocked       Boolean                @default(false)
+  blockReason   String?
+  /// A blocked location that is out of service for repair.
+  maintenance   Boolean                @default(false)
+  assignedSkuId Int?
+  assignedSku   Sku?                   @relation(fields: [assignedSkuId], references: [id])
+  balances      InventoryBalance[]
+  movesFrom     InventoryTransaction[] @relation("from")
+  movesTo       InventoryTransaction[] @relation("to")
+
+  @@index([type])
+  @@index([rackRow, level])
+  minCartons    Int?
+  maxCartons    Int?
+  allocations   Allocation[]
+  /// A level-1 wire-cage position used as a secured coil picking position.
+  securedPick Boolean @default(false)
+}
+
+model Sku {
+  id             Int                    @id @default(autoincrement())
+  code           String                 @unique
+  name           String                 @default("")
+  description    String                 @default("")
+  brand          String                 @default("")
+  subcategory    String                 @default("")
+  barcode        String?                @unique
+  family         ProductFamily
+  baseUom        String
+  unitsPerCarton Int
+  unitsPerPallet Int
+  unitWeightKg   Float
+  valueClass     AbcClass
+  velocityClass  AbcClass
+  pickType       PickType
+  verified       Boolean                @default(false)
+  unitCostVnd    Int?
+  sellingPriceVnd Int?
+  lengthMm       Int?
+  widthMm        Int?
+  heightMm       Int?
+  minQty         Int?
+  maxQty         Int?
+  safetyStockQty Int?
+  reorderPointQty Int?
+  preferredZone  String?
+  fragile        Boolean                @default(false)
+  active         Boolean                @default(true)
+  /// True while specifications and commercial values are generated demonstration data.
+  synthetic      Boolean                @default(true)
+  supplierId     Int?
+  supplier       Supplier?              @relation(fields: [supplierId], references: [id])
+  lots           Lot[]
+  balances       InventoryBalance[]
+  transactions   InventoryTransaction[]
+  homeLocations  Location[]
+  inboundLines   InboundLine[]
+  outboundLines  OutboundLine[]
+  countLines     CycleCountLine[]
+  demand         DemandHistory[]
+  forecasts      Forecast[]
+  kitAsParent    KitComponent[]         @relation("kit")
+  kitAsChild     KitComponent[]         @relation("component")
+  allocations Allocation[]
+  kitSpec     KitSpec?
+}
+
+model KitComponent {
+  id          Int @id @default(autoincrement())
+  kitSkuId    Int
+  kit         Sku @relation("kit", fields: [kitSkuId], references: [id])
+  componentId Int
+  component   Sku @relation("component", fields: [componentId], references: [id])
+  quantity    Int
+
+  @@unique([kitSkuId, componentId])
+}
+
+model Supplier {
+  id             Int            @id @default(autoincrement())
+  code           String         @unique
+  name           String
+  imported       Boolean        @default(false)
+  leadTimeDays   Int?
+  orderCycleDays Int?
+  skus           Sku[]
+  inbound        InboundOrder[]
+}
+
+model Carrier {
+  id        Int            @id @default(autoincrement())
+  code      String         @unique
+  name      String
+  shipments Shipment[]
+  visits    VehicleVisit[]
+}
+
+model Customer {
+  id           Int             @id @default(autoincrement())
+  code         String          @unique
+  name         String
+  route        String?
+  dropSequence Int?
+  orders       OutboundOrder[]
+  returns      ReturnOrder[]
+  deliveryArea String?
+  address      String?
+  latitude     Float?
+  longitude    Float?
+  timeWindow   String?
+  priority     Int     @default(3)
+  contactRef   String?
+  active       Boolean @default(true)
+  synthetic    Boolean @default(true)
+}
+
+// ───────────── Stock ─────────────
+
+model Lot {
+  id           Int                    @id @default(autoincrement())
+  skuId        Int
+  sku          Sku                    @relation(fields: [skuId], references: [id])
+  lotNo        String
+  receivedAt   DateTime
+  balances     InventoryBalance[]
+  transactions InventoryTransaction[]
+
+  @@unique([skuId, lotNo])
+  @@index([skuId, receivedAt])
+  allocations Allocation[]
+}
+
+model Lpn {
+  id        Int                    @id @default(autoincrement())
+  code      String                 @unique
+  type      LpnType
+  createdAt DateTime               @default(now())
+  balances  InventoryBalance[]
+  movesFrom InventoryTransaction[] @relation("fromLpn")
+  movesTo   InventoryTransaction[] @relation("toLpn")
+  allocations Allocation[]
+}
+
+/// Current stock. A projection of the ledger: written only by the posting service.
+model InventoryBalance {
+  id         Int         @id @default(autoincrement())
+  /// sku|lot|location|lpn|status. SQLite treats NULLs as distinct, so the key is explicit.
+  key        String      @unique
+  skuId      Int
+  sku        Sku         @relation(fields: [skuId], references: [id])
+  lotId      Int
+  lot        Lot         @relation(fields: [lotId], references: [id])
+  locationId Int
+  location   Location    @relation(fields: [locationId], references: [id])
+  lpnId      Int?
+  lpn        Lpn?        @relation(fields: [lpnId], references: [id])
+  status     StockStatus
+  quantity   Int
+
+  @@index([skuId, status])
+  @@index([locationId])
+}
+
+/// Append-only ledger. UPDATE and DELETE are rejected by database triggers.
+model InventoryTransaction {
+  id             Int                   @id @default(autoincrement())
+  type           MovementType
+  occurredAt     DateTime              @default(now())
+  operatorId     Int
+  operator       User                  @relation(fields: [operatorId], references: [id])
+  skuId          Int
+  sku            Sku                   @relation(fields: [skuId], references: [id])
+  lotId          Int
+  lot            Lot                   @relation(fields: [lotId], references: [id])
+  quantity       Int
+  uom            String
+  /// Handled LPN at the source.
+  lpnId          Int?
+  lpn            Lpn?                  @relation("fromLpn", fields: [lpnId], references: [id])
+  /// LPN holding the stock at the destination (null for loose cartons in a lane).
+  toLpnId        Int?
+  toLpn          Lpn?                  @relation("toLpn", fields: [toLpnId], references: [id])
+  fromLocationId Int
+  fromLocation   Location              @relation("from", fields: [fromLocationId], references: [id])
+  toLocationId   Int
+  toLocation     Location              @relation("to", fields: [toLocationId], references: [id])
+  fromStatus     StockStatus?
+  toStatus       StockStatus?
+  reason         String?
+  referenceType  String?
+  referenceId    String?
+  origin         DataOrigin
+  reversesId     Int?                  @unique
+  reverses       InventoryTransaction? @relation("reversal", fields: [reversesId], references: [id])
+  reversedBy     InventoryTransaction? @relation("reversal")
+  idempotencyKey String?               @unique
+
+  @@index([occurredAt])
+  @@index([skuId, occurredAt])
+  @@index([lpnId])
+}
+
+// ───────────── Yard, dock, inbound ─────────────
+
+model InboundOrder {
+  id           Int               @id @default(autoincrement())
+  asnNo        String            @unique
+  poNo         String            @default("")
+  supplierId   Int
+  supplier     Supplier          @relation(fields: [supplierId], references: [id])
+  status       DocStatus
+  expectedAt   DateTime
+  vehiclePlate String?
+  /// PALLETISED or FLOOR_LOADED.
+  unloadMethod String            @default("PALLETISED")
+  packaging    String            @default("Palletised cartons")
+  shipmentKg   Float?
+  origin       DataOrigin
+  lines        InboundLine[]
+  appointments DockAppointment[]
+  visits       VehicleVisit[]
+}
+
+model InboundLine {
+  id                Int             @id @default(autoincrement())
+  inboundOrderId    Int
+  inboundOrder      InboundOrder    @relation(fields: [inboundOrderId], references: [id])
+  skuId             Int
+  sku               Sku             @relation(fields: [skuId], references: [id])
+  lotNo             String?
+  expectedQty       Int
+  expectedCartons   Int
+  expectedPallets   Int
+  discrepancyReason String?
+  pallets           InboundPallet[]
+}
+
+/// One physical pallet taken off a vehicle: the receiving and inspection record.
+model InboundPallet {
+  id             Int          @id @default(autoincrement())
+  /// Temporary receiving identifier, also the licence plate until inspection passes.
+  code           String       @unique
+  lineId         Int
+  line           InboundLine  @relation(fields: [lineId], references: [id])
+  visitId        Int?
+  visit          VehicleVisit? @relation(fields: [visitId], references: [id])
+  parentId       Int?
+  /// Staging spot taken. Cleared when the pallet leaves staging.
+  stagingCode    String?
+  plannedQty     Int
+  receivedQty    Int?
+  acceptedQty    Int          @default(0)
+  heldQty        Int          @default(0)
+  cartons        Int?
+  weightKg       Float?
+  lotId          Int?
+  lpnCode        String?
+  unloadedAt     DateTime
+  receivedAt     DateTime?
+  /// PENDING, IN_PROGRESS or an inspection outcome.
+  qcStatus       String       @default("PENDING")
+  qcStartedAt    DateTime?
+  qcCompletedAt  DateTime?
+  inspectorId    Int?
+  sampleRequired Boolean      @default(false)
+  sampled        Boolean      @default(false)
+  inspectedQty   Int?
+  checklist      String?
+  defectCategory String?
+  reasonCode     String?
+  comments       String?
+  /// When the accepted quantity was confirmed in its storage location.
+  availableAt    DateTime?
+
+  @@index([lineId])
+  @@index([visitId])
+}
+
+model DockAppointment {
+  id             Int            @id @default(autoincrement())
+  dockCode       String
+  startsAt       DateTime
+  endsAt         DateTime
+  inboundOrderId Int?
+  inboundOrder   InboundOrder?  @relation(fields: [inboundOrderId], references: [id])
+  shipmentId     Int?
+  shipment       Shipment?      @relation(fields: [shipmentId], references: [id])
+  /// BOOKED, COMPLETED or CANCELLED.
+  status         String         @default("BOOKED")
+  expectedPallets Int           @default(0)
+  note           String?
+  visits         VehicleVisit[]
+  returnId Int?
+}
+
+model VehicleVisit {
+  id             Int              @id @default(autoincrement())
+  plateNo        String
+  carrierId      Int?
+  carrier        Carrier?         @relation(fields: [carrierId], references: [id])
+  appointmentId  Int?
+  appointment    DockAppointment? @relation(fields: [appointmentId], references: [id])
+  inboundOrderId Int?
+  inboundOrder   InboundOrder?    @relation(fields: [inboundOrderId], references: [id])
+  /// UNVERIFIED, ARRIVED, WAITING, DOCK_ASSIGNED, DOCKED, UNLOADING, DOCUMENTATION, DOCUMENTED, GATE_OUT, REJECTED.
+  status         String           @default("ARRIVED")
+  gateCode       String
+  driverRef      String?
+  sealNo         String?
+  notes          String?
+  gateInAt       DateTime?
+  checkedInAt    DateTime?
+  dockCode       String?
+  dockAssignedAt DateTime?
+  dockedAt       DateTime?
+  unloadStartedAt DateTime?
+  unloadEndedAt  DateTime?
+  documentedAt   DateTime?
+  dockReleasedAt DateTime?
+  departedAt     DateTime?
+  pausedAt       DateTime?
+  pausedMinutes  Int              @default(0)
+  priority       Int              @default(50)
+  priorityReason String?
+  delayReason    String?
+  /// Codes of the unloading crew and pallet truck, comma separated.
+  crew           String?
+  equipmentCode  String?
+  pallets        InboundPallet[]
+  origin         DataOrigin
+
+  @@index([status])
+  returnId Int?
+}
+
+/// A reserve position held for one put-away task. The unique keys stop double booking.
+model LocationReservation {
+  id           Int      @id @default(autoincrement())
+  locationCode String   @unique
+  taskId       Int      @unique
+  createdAt    DateTime @default(now())
+}
+
+/// Something that went wrong and needs a person, recorded when it happens.
+model OpsException {
+  id         Int       @id @default(autoincrement())
+  kind       String
+  severity   String    @default("warning")
+  entity     String
+  href       String
+  detail     String
+  openedAt   DateTime  @default(now())
+  resolvedAt DateTime?
+  resolution String?
+  userId     Int?
+  status String @default("OPEN")
+  sourceModule String?
+  category String?
+  ownerId Int?
+  department String?
+  dueAt DateTime?
+  skuCode String?
+  locationCode String?
+  reference String?
+  impact String?
+  action String?
+  notes String?
+  rootCause String?
+  evidence String?
+  parentId Int?
+  occurrences Int @default(1)
+  verifiedAt DateTime?
+  closedAt DateTime?
+}
+
+model Attachment {
+  id         Int      @id @default(autoincrement())
+  entityType String
+  entityId   String
+  name       String
+  mime       String
+  data       Bytes
+  createdAt  DateTime @default(now())
+  userId     Int
+
+  @@index([entityType, entityId])
+  label String?
+}
+
+// ───────────── Outbound ─────────────
+
+model Wave {
+  id         Int             @id @default(autoincrement())
+  code       String          @unique
+  releasedAt DateTime?
+  status     DocStatus
+  orders     OutboundOrder[]
+  stage       String    @default("PLANNING")
+  seq         Int       @default(1)
+  day         String    @default("")
+  pickStartAt DateTime?
+  loadStartAt DateTime?
+  departBy    DateTime?
+  closedAt    DateTime?
+}
+
+model OutboundOrder {
+  id         Int            @id @default(autoincrement())
+  orderNo    String         @unique
+  customerId Int
+  customer   Customer       @relation(fields: [customerId], references: [id])
+  status     DocStatus
+  orderedAt  DateTime
+  dueAt      DateTime
+  waveId     Int?
+  wave       Wave?          @relation(fields: [waveId], references: [id])
+  shipmentId Int?
+  shipment   Shipment?      @relation(fields: [shipmentId], references: [id])
+  origin     DataOrigin
+  lines      OutboundLine[]
+  stage           String    @default("DRAFT")
+  priority        Int       @default(3)
+  routeCode       String?
+  timeWindow      String?
+  specialHandling String?
+  holdReason      String?
+  confirmedAt     DateTime?
+  allocatedAt     DateTime?
+  releasedAt      DateTime?
+  pickStartedAt   DateTime?
+  pickedAt        DateTime?
+  packedAt        DateTime?
+  stagedAt        DateTime?
+  loadedAt        DateTime?
+  dispatchedAt    DateTime?
+  deliveredAt     DateTime?
+  closedAt        DateTime?
+  units           HandlingUnit[]
+}
+
+model OutboundLine {
+  id              Int           @id @default(autoincrement())
+  outboundOrderId Int
+  outboundOrder   OutboundOrder @relation(fields: [outboundOrderId], references: [id])
+  skuId           Int
+  sku             Sku           @relation(fields: [skuId], references: [id])
+  orderedQty      Int
+  pickedQty       Int           @default(0)
+  shippedQty      Int           @default(0)
+  allocatedQty Int     @default(0)
+  packedQty    Int     @default(0)
+  deliveredQty Int     @default(0)
+  rejectedQty  Int     @default(0)
+  shortQty     Int     @default(0)
+  shortReason  String?
+  allocations  Allocation[]
+}
+
+model Shipment {
+  id                 Int               @id @default(autoincrement())
+  shipmentNo         String            @unique
+  carrierId          Int?
+  carrier            Carrier?          @relation(fields: [carrierId], references: [id])
+  status             DocStatus
+  plannedDepartureAt DateTime
+  departedAt         DateTime?
+  loadWeightKg       Float?
+  orders             OutboundOrder[]
+  appointments       DockAppointment[]
+  stage         String    @default("SCHEDULED")
+  waveCode      String?
+  routeCode     String?
+  plateNo       String?
+  driverRef     String?
+  maxWeightKg   Float     @default(2500)
+  maxPallets    Int       @default(4)
+  maxVolumeM3   Float     @default(14)
+  dockCode      String?
+  lane          Int?
+  sealNo        String?
+  gateInAt      DateTime?
+  dockedAt      DateTime?
+  loadStartedAt DateTime?
+  loadedAt      DateTime?
+  verifiedAt    DateTime?
+  documentedAt  DateTime?
+  arrivedAt     DateTime?
+  deliveredAt   DateTime?
+  units         HandlingUnit[]
+}
+
+// ───────────── Work, quality, returns, counting ─────────────
+
+model Task {
+  id            Int        @id @default(autoincrement())
+  type          TaskType
+  status        TaskStatus
+  priority      Int        @default(50)
+  assigneeId    Int?
+  assignee      User?      @relation(fields: [assigneeId], references: [id])
+  skuCode       String?
+  quantity      Int?
+  fromCode      String?
+  toCode        String?
+  lpnCode       String?
+  equipmentCode String?
+  referenceType String?
+  referenceId   String?
+  createdAt     DateTime   @default(now())
+  startedAt     DateTime?
+  completedAt   DateTime?
+  acceptedAt    DateTime?
+  pickedUpAt    DateTime?
+  pausedAt      DateTime?
+  pausedMinutes Int       @default(0)
+  overrideReason String?
+  exceptionNote String?
+
+  @@index([status, type])
+  @@index([completedAt])
+  subtype       String?
+  detail        String?
+}
+
+model QualityHold {
+  id          Int       @id @default(autoincrement())
+  lpnCode     String?
+  skuCode     String
+  quantity    Int
+  reason      String
+  /// DAMAGED or UNVERIFIED.
+  condition   String    @default("UNVERIFIED")
+  openedAt    DateTime  @default(now())
+  closedAt    DateTime?
+  disposition String?
+  /// OPEN, INVESTIGATING, ESCALATED, REPACK, DEFECTIVE, RELEASED or RTV_PENDING.
+  status         String @default("OPEN")
+  defectCategory String?
+  inspectorId    Int?
+  palletCode     String?
+  supplierId     Int?
+  /// Where the hold started: RECEIVING, INBOUND_QC, STORAGE, PICKING, PACKING, FINAL_QC, CUSTOMER_RETURN, CYCLE_COUNT, OTHER.
+  origin String @default("INBOUND_QC")
+  /// Who or what caused the defect; UNKNOWN until established.
+  defectSource String @default("UNKNOWN")
+  skuId Int?
+  lotId Int?
+  returnLineId Int?
+  parentId Int?
+  responsibleId Int?
+  investigation String?
+  expectedDisposition String?
+  checklist String?
+  escalatedAt DateTime?
+}
+
+model ReturnOrder {
+  id         Int        @id @default(autoincrement())
+  rmaNo      String     @unique
+  customerId Int?
+  customer   Customer?  @relation(fields: [customerId], references: [id])
+  status     DocStatus
+  reason     String
+  createdAt  DateTime   @default(now())
+  origin     DataOrigin
+  orderNo    String?
+  shipmentNo String?
+  detail     String?
+  returnType String @default("REJECTION")
+  stage String @default("REQUESTED")
+  carrierName String?
+  requestedById Int?
+  approvedById Int?
+  approvedAt DateTime?
+  rejectedReason String?
+  expectedAt DateTime?
+  collectedAt DateTime?
+  arrivedAt DateTime?
+  receivedAt DateTime?
+  closedAt DateTime?
+  resolution String?
+  resolutionNote String?
+  resolvedAt DateTime?
+  lines ReturnLine[]
+}
+
+model CycleCount {
+  id         Int              @id @default(autoincrement())
+  countNo    String           @unique
+  status     DocStatus
+  createdAt  DateTime         @default(now())
+  approvedAt DateTime?
+  approvedBy String?
+  lines      CycleCountLine[]
+  type String @default("LOCATION")
+  stage String @default("PLANNED")
+  priority Int @default(50)
+  plannedFor DateTime?
+  assigneeId Int?
+  recountOfId Int?
+  recountPct Float @default(2)
+  reference String?
+  releasedAt DateTime?
+  startedAt DateTime?
+  submittedAt DateTime?
+  closedAt DateTime?
+  /// Last ledger transaction when counting started; later movements are reconciled, not counted as loss.
+  snapshotTxId Int?
+  note String?
+}
+
+model CycleCountLine {
+  id           Int        @id @default(autoincrement())
+  cycleCountId Int
+  cycleCount   CycleCount @relation(fields: [cycleCountId], references: [id])
+  skuId        Int
+  sku          Sku        @relation(fields: [skuId], references: [id])
+  locationCode String
+  systemQty    Int
+  countedQty   Int?
+  lotId Int?
+  lpnCode String?
+  movedQty Int @default(0)
+  unexpected Boolean @default(false)
+  result String?
+  note String?
+}
+
+// ───────────── Equipment, WCS, integration ─────────────
+
+model Equipment {
+  id        Int           @id @default(autoincrement())
+  code      String        @unique
+  type      String
+  status    String
+  simulated Boolean       @default(true)
+  events    DeviceEvent[]
+  name String?
+  zone String?
+  batteryPct Int?
+  assignedUserId Int?
+  statusSince DateTime?
+  nextMaintenanceAt DateTime?
+  spec String?
+  /// Added for the demonstration; not in the reference documents.
+  demoOnly Boolean @default(false)
+}
+
+model DeviceEvent {
+  id          Int        @id @default(autoincrement())
+  equipmentId Int
+  equipment   Equipment  @relation(fields: [equipmentId], references: [id])
+  occurredAt  DateTime   @default(now())
+  type        String
+  payload     String
+  origin      DataOrigin
+}
+
+model IntegrationMessage {
+  id        Int      @id @default(autoincrement())
+  system    String // ERP | OMS | WCS
+  direction String // IN | OUT
+  type      String
+  payload   String
+  status    String
+  createdAt DateTime @default(now())
+  simulated Boolean  @default(true)
+}
+
+// ───────────── Labour, analytics, configuration ─────────────
+
+model ScheduleBlock {
+  id        Int    @id @default(autoincrement())
+  code      String @unique
+  label     String
+  startTime String // HH:mm, Asia/Ho_Chi_Minh
+  endTime   String
+  kind      String // REFILL | PICK | PACK | LOAD
+}
+
+model LabourActivity {
+  id        Int        @id @default(autoincrement())
+  userId    Int
+  user      User       @relation(fields: [userId], references: [id])
+  activity  String
+  startedAt DateTime
+  endedAt   DateTime?
+  units     Int?
+  origin    DataOrigin
+}
+
+model DemandHistory {
+  id       Int        @id @default(autoincrement())
+  skuId    Int
+  sku      Sku        @relation(fields: [skuId], references: [id])
+  date     DateTime
+  quantity Int
+  origin   DataOrigin
+
+  @@unique([skuId, date])
+}
+
+model Forecast {
+  id          Int      @id @default(autoincrement())
+  skuId       Int
+  sku         Sku      @relation(fields: [skuId], references: [id])
+  periodStart DateTime
+  quantity    Float
+  method      String
+  createdAt   DateTime @default(now())
+}
+
+/// Design benchmarks and operating settings with their evidence.
+model DesignParameter {
+  key    String         @id
+  label  String
+  value  String
+  unit   String
+  status EvidenceStatus
+  source String
+}
+
+model SystemMeta {
+  key   String @id
+  value String
+}
+
+// ───────────── Fulfilment (Phase 4) ─────────────
+
+model DeliveryRoute {
+  code         String  @id
+  name         String
+  area         String
+  distanceKm   Float
+  driveMinutes Int
+  simulated    Boolean @default(true)
+}
+
+/// A reservation of physical stock, and the pick task that takes it. It never changes a balance itself.
+model Allocation {
+  id          Int           @id @default(autoincrement())
+  lineId      Int?
+  line        OutboundLine? @relation(fields: [lineId], references: [id])
+  workOrderId Int?
+  workOrder   KitWorkOrder? @relation(fields: [workOrderId], references: [id])
+  skuId       Int
+  sku         Sku           @relation(fields: [skuId], references: [id])
+  lotId       Int
+  lot         Lot           @relation(fields: [lotId], references: [id])
+  locationId  Int
+  location    Location      @relation(fields: [locationId], references: [id])
+  lpnId       Int?
+  lpn         Lpn?          @relation(fields: [lpnId], references: [id])
+  /// Quantity still reserved and not yet picked.
+  quantity    Int
+  pickedQty   Int           @default(0)
+  /// PALLET, CARTON, UNIT, COIL, KIT or COMPONENT.
+  method      String
+  /// OPEN, PICKED or RELEASED.
+  status      String        @default("OPEN")
+  assigneeId  Int?
+  huCode      String?
+  paused      Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  @@index([status, skuId])
+  @@index([lineId])
+  @@index([locationId])
+}
+
+/// A carton, coil, kit, picked pallet or consolidated load pallet.
+model HandlingUnit {
+  id            Int                @id @default(autoincrement())
+  code          String             @unique
+  /// CARTON, FULL_CARTON, PALLET, COIL, KIT or LOAD.
+  kind          String
+  orderId       Int?
+  order         OutboundOrder?     @relation(fields: [orderId], references: [id])
+  shipmentId    Int?
+  shipment      Shipment?          @relation(fields: [shipmentId], references: [id])
+  parentId      Int?
+  parent        HandlingUnit?      @relation("load", fields: [parentId], references: [id])
+  children      HandlingUnit[]     @relation("load")
+  /// PICKING, PICKED, PACKED, CHECKED, STAGED, LOADED, SHIPPED, DELIVERED, REJECTED or HELD.
+  status        String             @default("PICKING")
+  tareKg        Float              @default(0.4)
+  expectedKg    Float?
+  measuredKg    Float?
+  deviationPct  Float?
+  firstPass     Boolean?
+  qcOutcome     String?
+  sealNo        String?
+  labelAt       DateTime?
+  cartonNo      Int?
+  cartonCount   Int?
+  positionCode  String?
+  loadPosition  Int?
+  packedById    Int?
+  createdAt     DateTime           @default(now())
+  pickedAt      DateTime?
+  packStartedAt DateTime?
+  packedAt      DateTime?
+  qcAt          DateTime?
+  stagedAt      DateTime?
+  loadedAt      DateTime?
+  items         HandlingUnitItem[]
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model HandlingUnitItem {
+  id           Int          @id @default(autoincrement())
+  unitId       Int
+  unit         HandlingUnit @relation(fields: [unitId], references: [id])
+  lineId       Int?
+  skuId        Int
+  lotId        Int
+  quantity     Int
+  confirmedQty Int?
+
+  @@index([unitId])
+}
+
+model KitSpec {
+  skuId            Int    @id
+  sku              Sku    @relation(fields: [skuId], references: [id])
+  version          Int    @default(1)
+  labels           String
+  packaging        String
+  expectedWeightKg Float
+  assemblyMinutes  Float
+}
+
+model KitWorkOrder {
+  id          Int          @id @default(autoincrement())
+  code        String       @unique
+  kitSkuId    Int
+  quantity    Int
+  orderNo     String?
+  /// OPEN, RELEASED, PICKED, VERIFIED, DONE, REJECTED, DISASSEMBLED or CANCELLED.
+  status      String       @default("OPEN")
+  assigneeId  Int?
+  station     String?
+  lotNo       String?
+  weightKg    Float?
+  scanned     String       @default("")
+  createdAt   DateTime     @default(now())
+  plannedAt   DateTime
+  startedAt   DateTime?
+  completedAt DateTime?
+  allocations Allocation[]
+}
+
+model ProofOfDelivery {
+  id           Int      @id @default(autoincrement())
+  orderNo      String   @unique
+  shipmentNo   String
+  confirmedAt  DateTime
+  deliveredQty Int
+  acceptedQty  Int
+  rejectedQty  Int
+  recipientRef String
+  signature    String
+  remarks      String?
+  userId       Int
+}
+
+// ───────────── Returns, claims and control (Phase 5) ─────────────
+
+/// One product of a customer return. Physical stock rises only by what is received.
+model ReturnLine {
+  id           Int         @id @default(autoincrement())
+  returnId     Int
+  returnOrder  ReturnOrder @relation(fields: [returnId], references: [id])
+  orderLineId  Int?
+  skuId        Int
+  lotId        Int?
+  unitCode     String?
+  /// True when refused at the door; false when returned after acceptance.
+  rejected     Boolean     @default(false)
+  requestedQty Int
+  approvedQty  Int         @default(0)
+  receivedQty  Int         @default(0)
+
+  @@index([returnId])
+  @@index([orderLineId])
+}
+
+/// Stock assigned to the return-to-vendor area until the vendor collects it.
+model RtvItem {
+  id            Int       @id @default(autoincrement())
+  code          String    @unique
+  holdId        Int?      @unique
+  supplierId    Int
+  skuId         Int
+  lotId         Int
+  quantity      Int
+  lpnCode       String
+  /// AWAITING_TRANSFER, IN_RTV, CONSOLIDATED, STAGED, SHIPPED.
+  status        String    @default("AWAITING_TRANSFER")
+  reason        String
+  defectSource  String
+  sourceRef     String?
+  claimId       Int?
+  collectionId  Int?
+  unitCostVnd   Int       @default(0)
+  createdAt     DateTime  @default(now())
+  transferredAt DateTime?
+  shippedAt     DateTime?
+
+  @@index([supplierId, status])
+}
+
+/// A supplier return authorisation and its financial or replacement recovery.
+model SupplierClaim {
+  id            Int       @id @default(autoincrement())
+  code          String    @unique
+  supplierId    Int
+  supplierRef   String?
+  status        String    @default("DRAFT")
+  createdAt     DateTime  @default(now())
+  submittedAt   DateTime?
+  respondedAt   DateTime?
+  response      String?
+  collectedAt   DateTime?
+  closedAt      DateTime?
+  lines         SupplierClaimLine[]
+  settlements   ClaimSettlement[]
+}
+
+model SupplierClaimLine {
+  id          Int           @id @default(autoincrement())
+  claimId     Int
+  claim       SupplierClaim @relation(fields: [claimId], references: [id])
+  rtvItemId   Int           @unique
+  skuId       Int
+  lotId       Int
+  quantity    Int
+  approvedQty Int           @default(0)
+  unitCostVnd Int
+
+  @@index([claimId])
+}
+
+/// A credit note, replacement promise or refusal. The reference is unique per claim.
+model ClaimSettlement {
+  id          Int           @id @default(autoincrement())
+  claimId     Int
+  claim       SupplierClaim @relation(fields: [claimId], references: [id])
+  type        String
+  reference   String
+  quantity    Int           @default(0)
+  amountVnd   Int           @default(0)
+  asnNo       String?
+  at          DateTime
+  userId      Int
+
+  @@unique([claimId, reference])
+}
+
+/// A vendor collection from the RTV area through lane L1 and dock O1.
+model RtvCollection {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  supplierId  Int
+  /// DUE, FULL_PALLET, CAPACITY or SUPERVISOR.
+  trigger     String
+  /// REQUESTED, CONFIRMED, STAGED, LOADING, DOCUMENTED, DISPATCHED, CANCELLED.
+  status      String    @default("REQUESTED")
+  plannedAt   DateTime
+  confirmedAt DateTime?
+  stagedAt    DateTime?
+  loadedAt    DateTime?
+  dispatchedAt DateTime?
+  vehiclePlate String?
+  sealNo      String?
+  documentRef String?
+  scanned     String    @default("")
+  createdAt   DateTime  @default(now())
+}
+
+/// A request to change recorded stock. Only an approved one posts, once.
+model InventoryAdjustment {
+  id            Int       @id @default(autoincrement())
+  code          String    @unique
+  type          String
+  reference     String
+  countLineId   Int?
+  skuId         Int
+  lotId         Int
+  locationCode  String
+  lpnCode       String?
+  toLocationCode String?
+  stockStatus   String    @default("AVAILABLE")
+  previousQty   Int
+  newQty        Int
+  reason        String
+  evidence      String?
+  status        String    @default("PENDING_APPROVAL")
+  requestedById Int
+  counterId     Int?
+  requestedAt   DateTime  @default(now())
+  approvedById  Int?
+  approvedAt    DateTime?
+  postedAt      DateTime?
+  reversedAt    DateTime?
+  rejectedReason String?
+  snapshotTxId  Int       @default(0)
+  transactionIds String?
+}
+
+model EquipmentDowntime {
+  id          Int       @id @default(autoincrement())
+  equipmentId Int
+  /// FAILURE, PLANNED or CHARGING.
+  category    String
+  startedAt   DateTime
+  endedAt     DateTime?
+  reason      String
+  workOrderId Int?
+
+  @@index([equipmentId])
+}
+
+model MaintenanceOrder {
+  id           Int       @id @default(autoincrement())
+  code         String    @unique
+  equipmentId  Int
+  /// PREVENTIVE, CORRECTIVE or INSPECTION.
+  category     String
+  condition    String
+  priority     String    @default("NORMAL")
+  technician   String?
+  plannedStart DateTime
+  actualStart  DateTime?
+  completedAt  DateTime?
+  estCostVnd   Int?
+  resolution   String?
+  approvedById Int?
+  approvedAt   DateTime?
+  /// PLANNED, IN_PROGRESS, AWAITING_APPROVAL, CLOSED or CANCELLED.
+  status       String    @default("PLANNED")
+  createdById  Int
+  createdAt    DateTime  @default(now())
+}
+
+/// A command sent to a simulated device. It never changes stock.
+model WcsCommand {
+  id            Int       @id @default(autoincrement())
+  code          String    @unique
+  deviceCode    String
+  command       String
+  taskRef       String?
+  correlationId String    @unique
+  status        String    @default("CREATED")
+  createdAt     DateTime
+  acknowledgedAt DateTime?
+  completedAt   DateTime?
+  responseMs    Int?
+  retries       Int       @default(0)
+  error         String?
+  resolution    String?
+  simulated     Boolean   @default(true)
+
+  @@index([deviceCode, status])
+}
+
+/// An approved equivalent product. Nothing is substituted without a row here.
+model SkuSubstitute {
+  id               Int     @id @default(autoincrement())
+  skuId            Int
+  substituteId     Int
+  /// substitute units = original units × numerator ÷ denominator
+  numerator        Int     @default(1)
+  denominator      Int     @default(1)
+  customerApproval Boolean @default(true)
+  note             String
+  active           Boolean @default(true)
+
+  @@unique([skuId, substituteId])
+}
+
+model OrderSubstitution {
+  id                  Int      @id @default(autoincrement())
+  orderNo             String
+  originalLineId      Int
+  substituteLineId    Int
+  originalSkuId       Int
+  substituteSkuId     Int
+  originalQty         Int
+  substituteQty       Int
+  reason              String
+  customerApprovalRef String?
+  authorisedById      Int
+  at                  DateTime
+
+  @@index([orderNo])
+}
+
+// ───────────── Phase 7: planning and decision support ─────────────
+// Planning records only. Nothing here changes stock or performs an operation.
+
+/// One block of a person's planned day. A day without rows uses the standard plan of the roster.
+model ScheduleAssignment {
+  id            Int      @id @default(autoincrement())
+  /// yyyy-mm-dd, Vietnam time.
+  day           String
+  userCode      String
+  stage         String
+  /// Minutes after midnight, Vietnam time.
+  startMin      Int
+  endMin        Int
+  equipmentCode String?
+  updatedAt     DateTime @default(now())
+
+  @@index([day])
+}
+
+/// An entered cost rate in VND (or a percentage). A missing row is a missing cost, never zero.
+model CostParameter {
+  key         String   @id
+  value       Float
+  /// VERIFIED, ASSUMED or SYNTHETIC.
+  status      String
+  updatedById Int
+  updatedAt   DateTime @default(now())
+}
+
+model SavedScenario {
+  id          Int      @id @default(autoincrement())
+  name        String
+  /// The simulator inputs as JSON.
+  inputs      String
+  createdById Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+}
+
+/// What a manager did with a recommendation. The recommendation itself is recalculated.
+model RecommendationState {
+  key         String   @id
+  /// REVIEWED, DISMISSED or ASSIGNED.
+  status      String
+  reason      String?
+  assigneeCode String?
+  updatedById Int
+  updatedAt   DateTime @default(now())
+}

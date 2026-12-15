@@ -1,0 +1,47 @@
+{
+  "before": {
+    "fullscreen": false,
+    "width": 1379,
+    "height": 810,
+    "screen": [
+      1440,
+      900
+    ]
+  },
+  "afterButton": {
+    "fullscreen": true,
+    "width": 1440,
+    "height": 900,
+    "screen": [
+      1440,
+      900
+    ]
+  },
+  "afterLeaving": {
+    "fullscreen": false,
+    "width": 1379,
+    "height": 810,
+    "screen": [
+      1440,
+      900
+    ]
+  },
+  "presentation": {
+    "fullscreen": true,
+    "width": 1440,
+    "height": 900,
+    "screen": [
+      1440,
+      900
+    ]
+  },
+  "afterPresentation": {
+    "fullscreen": false,
+    "width": 1379,
+    "height": 810,
+    "screen": [
+      1440,
+      900
+    ]
+  }
+}

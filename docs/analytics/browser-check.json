@@ -1,0 +1,185 @@
+{
+  "pages": [
+    {
+      "name": "workforce",
+      "loadMs": 487,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "workforce-kanban",
+      "loadMs": 466,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "directory",
+      "loadMs": 442,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "loadMs": 599,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "employee-performance",
+      "loadMs": 603,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "planning",
+      "loadMs": 461,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "assignment",
+      "loadMs": 477,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "requirements",
+      "loadMs": 495,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "workforce-history",
+      "loadMs": 1089,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "executive",
+      "loadMs": 1639,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "inbound",
+      "loadMs": 1047,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "outbound",
+      "loadMs": 1279,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "flow",
+      "loadMs": 728,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "capacity",
+      "loadMs": 1031,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "inventory",
+      "loadMs": 594,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "quality",
+      "loadMs": 1163,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "equipment",
+      "loadMs": 1122,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "cost",
+      "loadMs": 934,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "bottlenecks",
+      "loadMs": 1158,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "simulator",
+      "loadMs": 515,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "recommendations",
+      "loadMs": 441,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "report-monthly",
+      "loadMs": 1096,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "kpi",
+      "loadMs": 423,
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "name": "control-tower",
+      "loadMs": 776,
+      "overflow": [],
+      "errors": []
+    }
+  ],
+  "interactions": {
+    "employee drawer and twin link": {
+      "drawer": true,
+      "twin": true
+    },
+    "schedule move is saved and audited": "Saved: U007 from 13:15.",
+    "schedule overlap is refused": "Full-carton picking 09:30–13:00 overlaps another assignment.",
+    "plan restored": true,
+    "calculator validation": "The picking mix adds to 115%, not 100%.",
+    "scenario comparison and save": {
+      "picking": "Picking labour, h49.6364.52",
+      "saved": "\"Browser check\" saved."
+    },
+    "recommendation reviewed": "Marked as reviewed.",
+    "exports": {
+      "csv": {
+        "status": 200,
+        "bytes": 3808,
+        "labelled": true
+      },
+      "xls": {
+        "status": 200,
+        "bytes": 17317,
+        "labelled": true
+      }
+    },
+    "twin analytics layers": {
+      "legend": "Waiting time(analytics: average wait before work starts)ShortestAbove 30% of longestAbove 60%Above 85%",
+      "records": true
+    },
+    "twin 2D analytics plan": true,
+    "analyst role restrictions": {
+      "profileDenied": true,
+      "costDenied": true,
+      "namesHidden": true
+    }
+  }
+}

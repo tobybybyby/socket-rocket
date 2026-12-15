@@ -1,0 +1,11 @@
+{
+  "_note": "Which documented left-wing area sits in which cell of the model is not stated by any source. These assignments are provisional: edit this file to correct them. Cells are numbered from the back wall forwards.",
+  "confirmed": false,
+  "cells": {
+    "WING-EMPTY-PALLET": 4,
+    "WING-PACKAGING": 2,
+    "WING-SUPPLIES": 1,
+    "WING-RESERVE": 3,
+    "RTV-01": 3
+  }
+}

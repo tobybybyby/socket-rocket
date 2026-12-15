@@ -1,0 +1,302 @@
+{
+  "when": "2026-12-14T15:07:49.199Z",
+  "views": [
+    {
+      "view": "Entire site, pass 1",
+      "medianMs": 9.5,
+      "p95Ms": 15.5,
+      "p99Ms": 18.9,
+      "fps": 98,
+      "frames": 491,
+      "drawCalls": 284,
+      "triangles": 532512,
+      "geometries": 269,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 734
+    },
+    {
+      "view": "Warehouse interior, pass 1",
+      "medianMs": 8.4,
+      "p95Ms": 11.3,
+      "p99Ms": 20.1,
+      "fps": 115,
+      "frames": 573,
+      "drawCalls": 207,
+      "triangles": 513410,
+      "geometries": 271,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 734
+    },
+    {
+      "view": "Entire site, pass 2",
+      "medianMs": 8.7,
+      "p95Ms": 14.4,
+      "p99Ms": 23.3,
+      "fps": 106,
+      "frames": 529,
+      "drawCalls": 284,
+      "triangles": 532512,
+      "geometries": 271,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 734
+    },
+    {
+      "view": "Warehouse interior, pass 2",
+      "medianMs": 8.5,
+      "p95Ms": 13.4,
+      "p99Ms": 22.9,
+      "fps": 107,
+      "frames": 536,
+      "drawCalls": 207,
+      "triangles": 513410,
+      "geometries": 271,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 734
+    },
+    {
+      "view": "Entire site, low quality",
+      "medianMs": 8.8,
+      "p95Ms": 13.8,
+      "p99Ms": 26.3,
+      "fps": 99,
+      "frames": 495,
+      "drawCalls": 284,
+      "triangles": 532512,
+      "geometries": 271,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 734
+    },
+    {
+      "view": "Entire site, high quality",
+      "medianMs": 8.6,
+      "p95Ms": 13.5,
+      "p99Ms": 16.4,
+      "fps": 108,
+      "frames": 541,
+      "drawCalls": 284,
+      "triangles": 532512,
+      "geometries": 271,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 734
+    },
+    {
+      "view": "Entire site, balanced quality",
+      "medianMs": 8.4,
+      "p95Ms": 12.4,
+      "p99Ms": 16.6,
+      "fps": 113,
+      "frames": 565,
+      "drawCalls": 284,
+      "triangles": 532512,
+      "geometries": 271,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 734
+    },
+    {
+      "view": "Rack close-up",
+      "medianMs": 8.3,
+      "p95Ms": 10.9,
+      "p99Ms": 17.3,
+      "fps": 116,
+      "frames": 578,
+      "drawCalls": 200,
+      "triangles": 500649,
+      "geometries": 254,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 734
+    },
+    {
+      "view": "Guided receipt, camera moving",
+      "medianMs": 8.5,
+      "p95Ms": 16.7,
+      "p99Ms": 23.1,
+      "fps": 104,
+      "frames": 522,
+      "drawCalls": 171,
+      "triangles": 697680,
+      "geometries": 271,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 702
+    },
+    {
+      "view": "Active conveyor, camera moving",
+      "medianMs": 8.5,
+      "p95Ms": 12.2,
+      "p99Ms": 16.1,
+      "fps": 113,
+      "frames": 567,
+      "drawCalls": 231,
+      "triangles": 760950,
+      "geometries": 307,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 702
+    },
+    {
+      "view": "Active conveyor, camera still",
+      "medianMs": 8.4,
+      "p95Ms": 11.1,
+      "p99Ms": 13.9,
+      "fps": 117,
+      "frames": 587,
+      "drawCalls": 230,
+      "triangles": 760946,
+      "geometries": 307,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 702
+    },
+    {
+      "view": "Outbound staging and loading",
+      "medianMs": 8.4,
+      "p95Ms": 11.4,
+      "p99Ms": 16.6,
+      "fps": 111,
+      "frames": 554,
+      "drawCalls": 250,
+      "triangles": 785915,
+      "geometries": 319,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 702
+    },
+    {
+      "view": "Breakdown and exceptions",
+      "medianMs": 8.4,
+      "p95Ms": 10.6,
+      "p99Ms": 13.8,
+      "fps": 116,
+      "frames": 582,
+      "drawCalls": 250,
+      "triangles": 514222,
+      "geometries": 298,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1096,
+      "height": 702
+    },
+    {
+      "view": "Presentation, reserve scene",
+      "medianMs": 8.3,
+      "p95Ms": 9.5,
+      "p99Ms": 11,
+      "fps": 120,
+      "frames": 599,
+      "drawCalls": 115,
+      "triangles": 193143,
+      "geometries": 264,
+      "textures": 53,
+      "pixelRatio": 1,
+      "width": 1310,
+      "height": 820
+    }
+  ],
+  "checks": {
+    "switching": {
+      "cycles": 10,
+      "before": {
+        "geometries": 269,
+        "textures": 53,
+        "drawCalls": 284
+      },
+      "after": {
+        "geometries": 269,
+        "textures": 53,
+        "drawCalls": 284
+      },
+      "canvases": 1,
+      "stillIn3d": true,
+      "modelRequests": [
+        "warehouse-templates.glb",
+        "warehouse-static-r2.glb"
+      ],
+      "snapshotRequests": 5,
+      "heapMb": 79
+    },
+    "fullscreenProbe": {
+      "enteredByButton": false,
+      "direct": "refused: not granted",
+      "now": false,
+      "enabled": true,
+      "notice": [
+        "This browser does not allow full screen here. Everything else works in the window."
+      ]
+    },
+    "presentation": {
+      "fullscreenEntered": false,
+      "fullscreenAfterExit": false,
+      "scenes": [
+        "Scene 1 of 12 · Recorded data | The distribution centre",
+        "Scene 2 of 12 · Recorded data | Appointment and yard",
+        "Scene 3 of 12 · Recorded data | Receiving and quality inspection",
+        "Scene 4 of 12 · Recorded data | Intelligent storage",
+        "Scene 5 of 12 · Recorded data | Reserve inventory",
+        "Scene 6 of 12 · Recorded data | Replenishment",
+        "Scene 7 of 12 · Recorded data | Forward picking and pick-to-light",
+        "Scene 8 of 12 · Recorded data | Packing and VAS",
+        "Scene 9 of 12 · Recorded data | Outbound staging and loading",
+        "Scene 10 of 12 · Recorded data | Dispatch",
+        "Scene 11 of 12 · Recorded data | Returns and equipment exceptions",
+        "Scene 12 of 12 · Recorded data | Management overview"
+      ]
+    },
+    "screens": [
+      {
+        "name": "tablet",
+        "size": [
+          820,
+          1180
+        ],
+        "horizontalOverflow": false,
+        "ready": true
+      },
+      {
+        "name": "mobile",
+        "size": [
+          390,
+          844
+        ],
+        "horizontalOverflow": false,
+        "ready": true
+      }
+    ],
+    "missingModel": {
+      "plan2d": true,
+      "message": "3D is not available: Could not load /models/warehouse-templates.glb: Failed to fetch. The 2D plan shows the same records."
+    }
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "devicePixelRatio": 1,
+    "viewport": [
+      1600,
+      1000
+    ],
+    "cores": 18
+  },
+  "errors": [
+    "Error: Could not load /models/warehouse-templates.glb: Failed to fetch\n    at http://localhost:3219/_next/static/chunks/0zadrf3k8hjgb.js:347:66857\n    at Object.g [as onError] (http://localhost:3219/_next/static/chunks/1dg96pdaylyay.js:1:67614)\n    at http://localhost:3219/_next/static/chunks/0zadrf3k8hjgb.js:1:268991"
+  ]
+}
